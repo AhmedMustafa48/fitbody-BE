@@ -146,7 +146,13 @@ export const collectFee = async (req, res, next) => {
       // Start a new cycle
       const remaining = Math.max(0, member.feesAfterDiscount - paidAmount);
       const feePaidDate = paidDate ? new Date(paidDate) : new Date();
-      const dueDate = addDays(feePaidDate, 30);
+      
+      let cycleStartDate = feePaidDate;
+      if (latestFee && latestFee.dueDate && new Date(latestFee.dueDate) > feePaidDate) {
+        cycleStartDate = new Date(latestFee.dueDate);
+      }
+      
+      const dueDate = addDays(cycleStartDate, 30);
 
       fee = await Fee.create({
         member: memberId,
