@@ -2,6 +2,7 @@ import Member from "../models/Member.model.js";
 import Attendance from "../models/Attendance.model.js";
 import Fee from "../models/Fee.model.js";
 import { generateMemberId } from "../services/member.service.js";
+import { scanMemberForm } from "../services/form-scan.service.js";
 
 export const getMembers = async (req, res, next) => {
   try {
@@ -184,6 +185,20 @@ export const getMemberProfile = async (req, res, next) => {
       allRecords: allRecords.sort((a, b) => b.date - a.date),
       feeRecords,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Reads a photo of a paper form; nothing is saved
+export const scanForm = async (req, res, next) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || !req.body.length) {
+      const err = new Error("A JPEG photo of the form is required");
+      err.statusCode = 400;
+      return next(err);
+    }
+    res.json({ success: true, fields: await scanMemberForm(req.body) });
   } catch (err) {
     next(err);
   }
